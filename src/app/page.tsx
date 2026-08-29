@@ -1,189 +1,38 @@
-import { HackathonCard } from "@/components/hackathon-card";
-import BlurFade from "@/components/magicui/blur-fade";
-import BlurFadeText from "@/components/magicui/blur-fade-text";
-import { ProjectCard } from "@/components/project-card";
-import { ResumeCard } from "@/components/resume-card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { DATA } from "@/data/resume";
-import Link from "next/link";
-import Markdown from "react-markdown";
+"use client";
 
-const BLUR_FADE_DELAY = 0.04;
+import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
+import Image from "next/image";
+import Script from "next/script";
+import ChatWidget from "@/components/chat-widget";
+import ScrollEffects from "@/components/scroll-effects";
+
+const featuredProjects = [
+  { name: "Florida Home Insurance Calculator", eyebrow: "Flagship case study · Insurtech", description: "A connected insurance-estimation experience spanning the marketing site, consumer calculator, and native mobile apps.", role: "End-to-end React Native development, product delivery, and Play Store + App Store deployment.", image: "/projects/florida-insurance.png", theme: "florida", tags: ["React Native", "Web", "iOS", "Android"], links: [["Website", "https://flhomeinsuranceestimate.com/"], ["Calculator", "https://consumerweb.flhomeinsuranceestimate.com/"], ["Android", "https://play.google.com/store/apps/details?id=com.floridainsurance.consumer&hl=en"], ["iOS", "https://apps.apple.com/us/app/florida-insurance-estimator/id6760091100"]] },
+  { name: "VertexAI-Chat", eyebrow: "AI service concierge", description: "A conversational product for service discovery, project intake, and meeting scheduling in one guided experience.", role: "AI product engineering across conversation design, lead qualification, and mobile delivery.", image: "/projects/vertex-ai-chat.png", theme: "vertex", tags: ["React Native", "Conversational AI", "Scheduling"], links: [["Android", "https://play.google.com/store/apps/details?id=com.kashif.elevatech.vertexaichat"]] },
+  { name: "Wraplet", eyebrow: "Digital product studio", description: "A product studio that turns ambitious ideas into polished mobile apps, websites, and AI products.", role: "Founder-led product strategy, engineering direction, and delivery.", image: "/projects/wraplet-studio.png", theme: "wraplet", tags: ["Product strategy", "Full-stack", "Mobile", "AI"], links: [["Visit Wraplet", "https://wraplet.app/"]] },
+  { name: "Milo Wellness", eyebrow: "Everyday wellness companion", description: "A caring daily companion for habits, activity, reminders, progress, and AI-guided wellness support.", role: "Mobile product engineering focused on a calm, approachable daily experience.", image: "/projects/milo-wellness.png", theme: "milo", tags: ["React Native", "Wellness", "AI coaching"], links: [["Android", "https://play.google.com/store/apps/details?id=com.milo.wellness"]] },
+];
+
+const shippedApps = [
+  { name: "SaveNest", type: "Personal finance", detail: "Budgets, savings goals, bills, and everyday expense tracking.", href: "https://play.google.com/store/apps/details?id=com.savenest.app" },
+  { name: "VertexAI Diet Planner", type: "AI nutrition", detail: "Recipes, meal planning, calories, and nutrition tracking.", href: "https://play.google.com/store/apps/details?id=com.appvertices.vertexAIDietPlanner" },
+  { name: "Triploom", type: "Travel", detail: "Trip planning and itinerary management in one mobile experience.", href: "https://play.google.com/store/apps/details?id=com.triploom" },
+  { name: "Vertex Ride", type: "Mobility", detail: "Ride booking, live location, fares, and trip history.", href: "https://play.google.com/store/apps/details?id=com.appvertices.vertexRide" },
+  { name: "Pride Real Estate", type: "Property", detail: "Listings, maps, filters, favorites, and direct agent contact.", href: "https://play.google.com/store/apps/details?id=com.appvertices.priderealestate" },
+];
 
 export default function Page() {
-  return (
-    <main className="flex flex-col min-h-[100dvh] space-y-10">
-      <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 flex justify-between">
-            <div className="flex-col flex flex-1 space-y-1.5">
-              <BlurFadeText
-                delay={BLUR_FADE_DELAY}
-                className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none"
-                yOffset={8}
-                text={`Hi, I'm ${DATA.name.split(" ")[0]} 👋`}
-              />
-              <BlurFadeText
-                className="max-w-[600px] md:text-xl"
-                delay={BLUR_FADE_DELAY}
-                text={DATA.description}
-              />
-              <div className="pt-2">
-                <a
-                  href="/resume.pdf"
-                  download
-                  className="inline-flex items-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"
-                >
-                  Download Resume
-                </a>
-              </div>
-            </div>
-            <BlurFade delay={BLUR_FADE_DELAY}>
-              <Avatar className="size-28 border">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
-            </BlurFade>
-          </div>
-        </div>
-      </section>
-      <section id="about">
-        <BlurFade delay={BLUR_FADE_DELAY * 3}>
-          <h2 className="text-xl font-bold">About</h2>
-        </BlurFade>
-        <BlurFade delay={BLUR_FADE_DELAY * 4}>
-          <Markdown className="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
-            {DATA.summary}
-          </Markdown>
-        </BlurFade>
-      </section>
-      <section id="work">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <h2 className="text-xl font-bold">Work Experience</h2>
-          </BlurFade>
-          {DATA.work.map((work, id) => (
-            <BlurFade
-              key={work.company}
-              delay={BLUR_FADE_DELAY * 6 + id * 0.05}
-            >
-              <ResumeCard
-                key={work.company}
-                logoUrl={work.logoUrl}
-                altText={work.company}
-                title={work.company}
-                subtitle={work.title}
-                href={work.href}
-                badges={work.badges}
-                period={`${work.start} - ${work.end ?? "Present"}`}
-                description={work.description}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section id="education">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 7}>
-            <h2 className="text-xl font-bold">Education</h2>
-          </BlurFade>
-          {DATA.education.map((education, id) => (
-            <BlurFade
-              key={education.degree}
-              delay={BLUR_FADE_DELAY * 8 + id * 0.05}
-            >
-              <ResumeCard
-                key={education.degree}
-                href={education.href}
-                logoUrl={education.logoUrl}
-                altText={education.school}
-                title={education.school}
-                subtitle={education.degree}
-                period={`${education.start} - ${education.end}`}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section id="skills">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 9}>
-            <h2 className="text-xl font-bold">Skills</h2>
-          </BlurFade>
-          <div className="flex flex-wrap gap-1">
-            {DATA.skills.map((skill, id) => (
-              <BlurFade key={skill} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
-                <Badge key={skill}>{skill}</Badge>
-              </BlurFade>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="projects">
-        <div className="space-y-12 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 11}>
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                  My Projects
-                </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Check out my work
-                </h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  I&apos;ve worked on a variety of projects, from simple
-                  websites to complex web applications. Here are a few of my
-                  favorites.
-                </p>
-              </div>
-            </div>
-          </BlurFade>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto">
-            {DATA.projects.map((project, id) => (
-              <BlurFade
-                key={project.title}
-                delay={BLUR_FADE_DELAY * 12 + id * 0.05}
-              >
-                <ProjectCard
-                  href={project.href}
-                  key={project.title}
-                  title={project.title}
-                  description={project.description}
-                  dates={project.dates}
-                  tags={project.technologies}
-                  image={project.image}
-                  video={project.video}
-                  links={project.links}
-                />
-              </BlurFade>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="contact">
-        <div className="grid items-center justify-center gap-4 px-4 text-center md:px-6 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 16}>
-            <div className="space-y-3">
-              <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                Contact
-              </div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                Get in Touch
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Want to chat? Just shoot me an email at{" "}
-                <a
-                  href="mailto:kashifrajperali@gmail.com"
-                  className="text-blue-500 hover:underline"
-                >
-                  kashifrajperali@gmail.com
-                </a>
-              </p>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-    </main>
-  );
+  return <>
+    <Script src="/scrollcraft.js" strategy="afterInteractive" onLoad={() => { const runtime = window as typeof window & { ScrollCraft?: { mount: (root: HTMLElement) => unknown }; __cleanPortfolioMounted?: boolean }; if (!runtime.__cleanPortfolioMounted && runtime.ScrollCraft) { runtime.ScrollCraft.mount(document.body); runtime.__cleanPortfolioMounted = true; } }} />
+    <ScrollEffects />
+    <header className="nav shell"><a className="brand" href="#top">Kashif Ali<span>.</span></a><nav aria-label="Primary navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav><a className="nav-cta" href="mailto:kashifrajperali@gmail.com">Let&apos;s talk <ArrowUpRight size={16} /></a></header>
+    <main id="top">
+      <section className="hero shell" data-sc-act="flow"><div className="hero-copy"><p className="availability"><i /> Available for senior engineering opportunities</p><h1>Senior engineer.<br /><em>Product mindset.</em></h1><p className="hero-lede">I build polished web, mobile, SaaS, and AI products, then lead them from first decision to reliable release.</p><div className="hero-actions"><a className="button" href="#work">Explore my work <ArrowRight size={17} /></a><a className="quiet-link" href="/resume.pdf" download>Download résumé <Download size={15} /></a></div></div><div className="portrait"><Image src="/kashif-portrait.png" alt="Kashif Ali, Senior Full Stack and AI Engineer" fill priority sizes="(max-width: 820px) 100vw, 40vw" /></div></section>
+      <section className="proof-strip" data-sc-act="flow"><div className="shell proof-grid"><div><strong>Team Lead</strong><span>Architecture, delivery and mentorship</span></div><div><strong>Full-stack</strong><span>React, Next.js, Node.js and databases</span></div><div><strong>Mobile</strong><span>React Native for iOS and Android</span></div><div><strong>Applied AI</strong><span>Chatbots, voice agents and LLM workflows</span></div></div></section>
+      <section id="work" className="section shell"><div className="section-heading"><p>Selected work</p><h2>Products shipped into the real world.</h2><span>End-to-end work across insurance, AI, wellness, SaaS, and mobile—designed around outcomes, not decoration.</span></div><div className="featured-projects">{featuredProjects.map((project, index) => <article className={`case-study ${index === 0 ? "flagship" : ""} ${project.theme}`} key={project.name}><a className="case-visual" href={project.links[0][1]} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><Image src={project.image} alt="" fill sizes={index === 0 ? "(max-width: 820px) 100vw, 1180px" : "(max-width: 820px) 100vw, 58vw"} /></a><div className="case-copy"><p className="eyebrow">{project.eyebrow}</p><h3>{project.name}</h3><p className="case-description">{project.description}</p><p className="case-role"><strong>My role</strong>{project.role}</p><ul className="tags">{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul><div className="project-links">{project.links.map(([label, href]) => <a href={href} target="_blank" rel="noreferrer" key={label}>{label}<ArrowUpRight size={15} /></a>)}</div></div></article>)}</div><div className="more-work"><div className="more-heading"><p>More shipped apps</p><h3>Five more products, each built for a specific job.</h3></div><div className="app-grid">{shippedApps.map((app, index) => <a className="app-card" href={app.href} target="_blank" rel="noreferrer" key={app.name}><span className="app-index">0{index + 1}</span><p>{app.type}</p><h4>{app.name}</h4><span>{app.detail}</span><ArrowUpRight size={18} /></a>)}</div></div></section>
+      <section id="experience" className="experience-section" data-sc-act="flow"><div className="shell"><div className="section-heading light"><p>Experience</p><h2>Increasing ownership, from interfaces to entire products.</h2></div><div className="career"><article><time>Jul 2025 — Present</time><div><h3>Elevatech Solutions</h3><strong>Team Lead / Full Stack Developer</strong><p>Leading product architecture and delivery across web, mobile, SaaS, AI integrations, deployment, and team mentorship.</p></div></article><article><time>Mar — Jun 2025</time><div><h3>Mercor</h3><strong>Web Development &amp; Design Expert</strong><p>Evaluated and improved LLM-generated React, Vue, Next.js, and full-stack production code.</p></div></article><article><time>Oct 2023 — Jan 2025</time><div><h3>Sohomax / Forsit</h3><strong>Frontend Developer</strong><p>Built enterprise interfaces, marketplace analytics, API integrations, and data-automation workflows.</p></div></article><article><time>Apr 2021 — Nov 2023</time><div><h3>SayEagle &amp; Futurealiti</h3><strong>Full Stack Developer</strong><p>Delivered property SaaS, enterprise systems, monitoring products, and front-end work for CNBC.</p></div></article></div></div></section>
+      <section className="approach shell section" data-sc-act="flow"><div className="section-heading"><p>How I work</p><h2>Calm execution. Clear communication. High standards.</h2></div><div className="principles"><article><span>01</span><h3>Understand first</h3><p>I ask the questions that turn a vague request into the right product decision.</p></article><article><span>02</span><h3>Build for reality</h3><p>Architecture, performance, edge cases, and maintainability are part of design.</p></article><article><span>03</span><h3>Own the outcome</h3><p>I stay accountable through implementation, release, feedback, and improvement.</p></article></div></section>
+      <section id="contact" className="contact" data-sc-act="flow"><div className="shell contact-inner"><p>Have a role or product in mind?</p><h2>Let&apos;s build something worth being proud of.</h2><a className="contact-button" href="mailto:kashifrajperali@gmail.com">kashifrajperali@gmail.com <Mail size={20} /></a><div className="contact-links"><a href="https://www.linkedin.com/in/kashifalirajper/" target="_blank" rel="noreferrer"><Linkedin size={17} /> LinkedIn</a><a href="https://github.com/kashifalirajper" target="_blank" rel="noreferrer"><Github size={17} /> GitHub</a></div></div></section>
+    </main><ChatWidget /><footer className="footer shell"><span>© 2026 Kashif Ali</span><span>Karachi, Pakistan</span></footer>
+  </>;
 }
