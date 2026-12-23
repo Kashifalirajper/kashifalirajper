@@ -70,7 +70,7 @@ export const DATA = {
       href: "https://elevatechsol.com/",
       badges: [],
       location: "Karachi, Sindh, Pakistan",
-      title: "Full Stack Developer (Team Lead)",
+      title: "Technical Lead (previously Software Development Team Lead)",
       logoUrl: "/elevatech.png",
       start: "July 2025",
       end: "Present",
