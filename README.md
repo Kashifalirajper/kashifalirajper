@@ -38,7 +38,7 @@
 
 ## 💼 Work Experience
 
-### 🏢 Appvertices — *Full Stack Developer (Team Lead)*
+### 🏢 Elevatech Solutions — *Technical Lead (previously Software Development Team Lead)*
 📍 Karachi, Pakistan | 🗓️ **July 2025 – Present**
 - Leading full-stack web/mobile delivery with React.js, Next.js, React Native, and Node.js.
 - Architecting REST APIs and database systems across MongoDB, Firebase, and SQL.
