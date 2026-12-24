@@ -1,38 +1,106 @@
-"use client";
-
-import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import Image from "next/image";
-import Script from "next/script";
+import Link from "next/link";
 import ChatWidget from "@/components/chat-widget";
-import ScrollEffects from "@/components/scroll-effects";
+import { AgentDemo } from "@/components/show/AgentDemo";
+import { Backdrop } from "@/components/show/Backdrop";
+import { Chapter, Scene, Shelf } from "@/components/show/Chapter";
+import { Dock, TopBar } from "@/components/show/Chrome";
+import { Arrow, Out } from "@/components/show/ui";
+import { career } from "@/content/career";
+import { lab } from "@/content/lab";
+import { clientWork, products } from "@/content/products";
+import { certifications, education, hq, profile, skills } from "@/content/profile";
 
-const featuredProjects = [
-  { name: "Florida Home Insurance Calculator", eyebrow: "Flagship case study · Insurtech", description: "A connected insurance-estimation experience spanning the marketing site, consumer calculator, and native mobile apps.", role: "End-to-end React Native development, product delivery, and Play Store + App Store deployment.", image: "/projects/florida-insurance.png", theme: "florida", tags: ["React Native", "Web", "iOS", "Android"], links: [["Website", "https://flhomeinsuranceestimate.com/"], ["Calculator", "https://consumerweb.flhomeinsuranceestimate.com/"], ["Android", "https://play.google.com/store/apps/details?id=com.floridainsurance.consumer&hl=en"], ["iOS", "https://apps.apple.com/us/app/florida-insurance-estimator/id6760091100"]] },
-  { name: "VertexAI-Chat", eyebrow: "AI service concierge", description: "A conversational product for service discovery, project intake, and meeting scheduling in one guided experience.", role: "AI product engineering across conversation design, lead qualification, and mobile delivery.", image: "/projects/vertex-ai-chat.png", theme: "vertex", tags: ["React Native", "Conversational AI", "Scheduling"], links: [["Android", "https://play.google.com/store/apps/details?id=com.kashif.elevatech.vertexaichat"]] },
-  { name: "Wraplet", eyebrow: "Digital product studio", description: "A product studio that turns ambitious ideas into polished mobile apps, websites, and AI products.", role: "Founder-led product strategy, engineering direction, and delivery.", image: "/projects/wraplet-studio.png", theme: "wraplet", tags: ["Product strategy", "Full-stack", "Mobile", "AI"], links: [["Visit Wraplet", "https://wraplet.app/"]] },
-  { name: "Milo Wellness", eyebrow: "Everyday wellness companion", description: "A caring daily companion for habits, activity, reminders, and progress.", role: "Mobile product engineering focused on a calm, approachable daily experience.", image: "/projects/milo-wellness.png", theme: "milo", tags: ["React Native", "Wellness", "Habit tracking"], links: [["Android", "https://play.google.com/store/apps/details?id=com.milo.wellness"]] },
-];
+const words = (s: string) => s.split(" ").map((w, i) => <span key={i}>{w} </span>);
 
-const shippedApps = [
-  { name: "SaveNest", type: "Personal finance", detail: "Budgets, savings goals, bills, and everyday expense tracking.", href: "https://play.google.com/store/apps/details?id=com.savenest.app" },
-  { name: "VertexAI Diet Planner", type: "AI nutrition", detail: "Recipes, meal planning, calories, and nutrition tracking.", href: "https://play.google.com/store/apps/details?id=com.appvertices.vertexAIDietPlanner" },
-  { name: "Triploom", type: "Travel", detail: "Trip planning and itinerary management in one mobile experience.", href: "https://play.google.com/store/apps/details?id=com.triploom" },
-  { name: "Vertex Ride", type: "Mobility", detail: "Ride booking, live location, fares, and trip history.", href: "https://play.google.com/store/apps/details?id=com.appvertices.vertexRide" },
-  { name: "Pride Real Estate", type: "Property", detail: "Listings, maps, filters, favorites, and direct agent contact.", href: "https://play.google.com/store/apps/details?id=com.appvertices.priderealestate" },
-];
+export default function Home() {
+  return (
+    <div className="site">
+      <Backdrop />
+      <TopBar />
+      <main id="main">
+        <section className="hero" id="top" data-bg="#FBF8EF" data-ink="ink" aria-labelledby="hello">
+          <h1 id="hello"><span><b>Kashif</b></span> <span><b>Ali</b></span> <span><b>Rajper</b></span></h1>
+          <div className="pile" data-pile><Image className="still" src="/toys/pile.webp" alt="" width={1100} height={1040} priority sizes="(max-width: 820px) 32vh, 98vh" /></div>
+          <div className="hero-foot">
+            <p className="hero-sub">I design, build &amp; ship games, apps and AI products.</p>
+            <p className="hero-who"><span>Technical Lead at Elevatech Solutions and founder of Wraplet, in Karachi. </span>Everything on that roof is something I made. Scroll, and it unpacks.</p>
+            <p className="linkrow"><a className="btn btn-big" href="#work" data-sound="">See the work<Arrow down /></a><Link className="btn btn-line btn-big" href="/portfolio">Quick view</Link></p>
+          </div>
+        </section>
 
-export default function Page() {
-  return <>
-    <Script src="/scrollcraft.js" strategy="afterInteractive" onLoad={() => { const runtime = window as typeof window & { ScrollCraft?: { mount: (root: HTMLElement) => unknown }; __cleanPortfolioMounted?: boolean }; if (!runtime.__cleanPortfolioMounted && runtime.ScrollCraft) { runtime.ScrollCraft.mount(document.body); runtime.__cleanPortfolioMounted = true; } }} />
-    <ScrollEffects />
-    <header className="nav shell"><a className="brand" href="#top">Kashif Ali<span>.</span></a><nav aria-label="Primary navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav><a className="nav-cta" href="mailto:kashifrajperali@gmail.com">Let&apos;s talk <ArrowUpRight size={16} /></a></header>
-    <main id="top">
-      <section className="hero shell" data-sc-act="flow"><div className="hero-copy"><p className="availability"><i /> Available for senior engineering opportunities</p><h1>Senior engineer.<br /><em>Product mindset.</em></h1><p className="hero-lede">I build polished web, mobile, SaaS, and AI products, then lead them from first decision to reliable release.</p><div className="hero-actions"><a className="button" href="#work">Explore my work <ArrowRight size={17} /></a><a className="quiet-link" href="/resume.pdf" download>Download résumé <Download size={15} /></a></div></div><div className="portrait"><Image src="/kashif-portrait.png" alt="Kashif Ali, Senior Full Stack and AI Engineer" fill priority sizes="(max-width: 820px) 100vw, 40vw" /></div></section>
-      <section className="proof-strip" data-sc-act="flow"><div className="shell proof-grid"><div><strong>Technical Lead</strong><span>Architecture, delivery and mentorship</span></div><div><strong>Full-stack</strong><span>React, Next.js, Node.js and databases</span></div><div><strong>Mobile</strong><span>React Native for iOS and Android</span></div><div><strong>Applied AI</strong><span>Chatbots, voice agents and LLM workflows</span></div></div></section>
-      <section id="work" className="section shell"><div className="section-heading"><p>Selected work</p><h2>Products shipped into the real world.</h2><span>End-to-end work across insurance, AI, wellness, SaaS, and mobile—designed around outcomes, not decoration.</span></div><div className="featured-projects">{featuredProjects.map((project, index) => <article className={`case-study ${index === 0 ? "flagship" : ""} ${project.theme}`} key={project.name}><a className="case-visual" href={project.links[0][1]} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><Image src={project.image} alt="" fill sizes={index === 0 ? "(max-width: 820px) 100vw, 1180px" : "(max-width: 820px) 100vw, 58vw"} /></a><div className="case-copy"><p className="eyebrow">{project.eyebrow}</p><h3>{project.name}</h3><p className="case-description">{project.description}</p><p className="case-role"><strong>My role</strong>{project.role}</p><ul className="tags">{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul><div className="project-links">{project.links.map(([label, href]) => <a href={href} target="_blank" rel="noreferrer" key={label}>{label}<ArrowUpRight size={15} /></a>)}</div></div></article>)}</div><div className="more-work"><div className="more-heading"><p>More shipped apps</p><h3>Five more products, each built for a specific job.</h3></div><div className="app-grid">{shippedApps.map((app, index) => <a className="app-card" href={app.href} target="_blank" rel="noreferrer" key={app.name}><span className="app-index">0{index + 1}</span><p>{app.type}</p><h4>{app.name}</h4><span>{app.detail}</span><ArrowUpRight size={18} /></a>)}</div></div></section>
-      <section id="experience" className="experience-section" data-sc-act="flow"><div className="shell"><div className="section-heading light"><p>Experience</p><h2>Increasing ownership, from interfaces to entire products.</h2></div><div className="career"><article><time>Jul 2025 — Present</time><div><h3>Elevatech Solutions</h3><strong>Technical Lead (previously Software Development Team Lead)</strong><p>Leading product architecture and delivery across web, mobile, SaaS, AI integrations, deployment, and team mentorship.</p></div></article><article><time>Mar — Jun 2025</time><div><h3>Mercor</h3><strong>Web Development &amp; Design Expert</strong><p>Evaluated and improved LLM-generated React, Vue, Next.js, and full-stack production code.</p></div></article><article><time>Oct 2023 — Jan 2025</time><div><h3>Sohomax / Forsit</h3><strong>Frontend Developer</strong><p>Built enterprise interfaces, marketplace analytics, API integrations, and data-automation workflows.</p></div></article><article><time>Apr 2021 — Nov 2023</time><div><h3>SayEagle &amp; Futurealiti</h3><strong>Full Stack Developer</strong><p>Delivered property SaaS, enterprise systems, monitoring products, and front-end work for CNBC.</p></div></article></div></div></section>
-      <section className="approach shell section" data-sc-act="flow"><div className="section-heading"><p>How I work</p><h2>Calm execution. Clear communication. High standards.</h2></div><div className="principles"><article><span>01</span><h3>Understand first</h3><p>I ask the questions that turn a vague request into the right product decision.</p></article><article><span>02</span><h3>Build for reality</h3><p>Architecture, performance, edge cases, and maintainability are part of design.</p></article><article><span>03</span><h3>Own the outcome</h3><p>I stay accountable through implementation, release, feedback, and improvement.</p></article></div></section>
-      <section id="contact" className="contact" data-sc-act="flow"><div className="shell contact-inner"><p>Have a role or product in mind?</p><h2>Let&apos;s build something worth being proud of.</h2><a className="contact-button" href="mailto:kashifrajperali@gmail.com">kashifrajperali@gmail.com <Mail size={20} /></a><div className="contact-links"><a href="https://www.linkedin.com/in/kashifalirajper/" target="_blank" rel="noreferrer"><Linkedin size={17} /> LinkedIn</a><a href="https://github.com/kashifalirajper" target="_blank" rel="noreferrer"><Github size={17} /> GitHub</a></div></div></section>
-    </main><ChatWidget /><footer className="footer shell"><span>© 2026 Kashif Ali</span><span>Karachi, Pakistan</span></footer>
-  </>;
+        <section className="shelf" id="work" data-bg="#FBF8EF" data-ink="ink" data-mood="1" aria-labelledby="work-h">
+          <header data-rise><h2 id="work-h">Seven games. Seven apps.</h2><p>Pick one to jump to it, or keep scrolling and each one builds itself in front of you.</p></header>
+          <Shelf products={products} />
+        </section>
+
+        {products.map((p, i) => <Chapter key={p.slug} p={p} i={i} />)}
+
+        <section className="more" id="more" data-bg="#FBF8EF" data-ink="ink" data-mood="1" aria-labelledby="more-h">
+          <header data-rise><h2 id="more-h">And ten more things I&apos;ve shipped</h2><p>Apps released with teams, hackathon work and independent projects.</p></header>
+          <ul>
+            {clientWork.map((c) => (
+              <li key={c.slug} data-rise>
+                <a href={c.links[0].href} target="_blank" rel="noreferrer">
+                  <strong>{c.name}</strong><span className="more-kind">{c.kind}</span><span className="more-text">{c.text}</span><Arrow /><span className="sr-only"> (opens in a new tab)</span>
+                  {c.shot && <Image src={c.shot.src} alt="" width={c.shot.w} height={c.shot.h} sizes="240px" data-wide={c.shot.w > c.shot.h || undefined} />}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p data-rise><Link className="textlink" href="/portfolio#work">More about each of them</Link></p>
+        </section>
+
+        <Scene id="agent" toy="agent" name="Agents that check" lines={["Agents", "that check"]} side="right" bg="#7A44F5" ink="cream" mood={3} level={2}>
+          <div className="say" data-rise>
+            <p className="title">AI, with the brakes fitted</p>
+            <p className="lede">Models are the easy part to add and the hard part to trust. I build the loop around them: which tools they may call, how often, and what happens when they&apos;re wrong.</p>
+          </div>
+          <div data-rise><AgentDemo /></div>
+          <ul className="facts facts-long" data-rise>{lab.slice(0, 4).map((l) => <li key={l.id}><strong>{l.name}</strong> {l.where}</li>)}</ul>
+        </Scene>
+
+        <section className="career" id="career" data-bg="#FF6B2C" data-ink="ink" data-mood="4" data-ride aria-labelledby="career-h">
+          <div className="pin"><h2 className="giant" id="career-h" style={{ "--n": 5.4, "--l": 2 } as React.CSSProperties}><span><b>The</b></span><span> <b>road</b></span></h2><div className="toybox" data-box><Image className="still" src="/toys/rickshaw.webp" alt="" width={1000} height={1000} sizes="(max-width: 820px) 80vw, 45vw" /></div></div>
+          <ol>
+            {career.map((m, i) => (
+              <li key={m.id}>
+                <p className="year" aria-hidden="true" data-again={career[i - 1]?.year === m.year || undefined}>{m.year}</p>
+                <article data-rise>
+                  <p className="when"><time>{m.when}</time></p>
+                  <h3>{m.role}</h3>
+                  <p className="org">{m.href ? <Out href={m.href}>{m.org}</Out> : m.org}<span>{m.place}</span></p>
+                  <p className="sum">{m.summary}</p>
+                  <ul>{m.did.map((d) => <li key={d}>{d}</li>)}</ul>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="about" id="about" data-bg="#FFB3D0" data-ink="ink" data-mood="0" aria-labelledby="about-h">
+          <div className="about-top">
+            <div className="about-photo" data-unveil><Image src="/kashif-portrait.webp" alt="Kashif Ali Rajper at his desk" fill sizes="(max-width: 820px) 92vw, 38vw" /></div>
+            <div><h2 id="about-h" data-rise>About me</h2><p className="big-words" data-words>{words(profile.summary)}</p></div>
+          </div>
+          <dl className="skills">{skills.map((s) => <div key={s.id} data-rise><dt>{s.name}</dt><dd>{s.items.join(", ")}</dd></div>)}</dl>
+          <div className="wraplet" data-rise><blockquote>{hq.belief}</blockquote><p>{hq.story}</p><p><Out className="btn" href={profile.wraplet}>Visit wraplet.app</Out></p></div>
+          <p className="papers" data-rise>{education.degree}, {education.school}, {education.when}. Certificates: {certifications.map((c) => `${c.items.join(", ")} (${c.by}, ${c.when})`).join("; ")}.</p>
+        </section>
+
+        <section className="contact" id="contact" data-bg="#FFC73A" data-ink="ink" data-mood="6" data-park aria-labelledby="contact-h">
+          <div className="pin"><div className="toybox" data-box><Image className="still" src="/toys/rickshaw.webp" alt="" width={1000} height={1000} sizes="(max-width: 820px) 80vw, 45vw" /></div></div>
+          <div className="contact-body">
+            <h2 id="contact-h" data-rise>There&apos;s room on the roof.</h2>
+            <p className="lede" data-rise>A role, a product, or a problem nobody has named yet. Send it over and I&apos;ll see where it fits.</p>
+            <p className="mail" data-rise><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+            <p className="linkrow" data-rise><Out className="btn" href={profile.linkedin}>LinkedIn</Out><Out className="btn" href={profile.github}>GitHub</Out><a className="btn" href={profile.resume} download>Résumé<Arrow down /></a><Out className="btn" href={profile.wraplet}>Wraplet</Out></p>
+            <footer><span>© 2026 Kashif Ali Rajper</span><span>{profile.location}</span><a href="#top">Back to the top</a></footer>
+          </div>
+        </section>
+      </main>
+      <Dock />
+      <ChatWidget />
+    </div>
+  );
 }
