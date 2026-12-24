@@ -91,7 +91,7 @@ const scenarios = {
     assert.equal((await p.request.get(base + "/nowhere")).status(), 404); assert.equal((await p.request.post(base + "/api/chat", { headers: { "content-type": "text/plain" }, data: "{}" })).status(), 415); JSON.parse(await p.locator('script[type="application/ld+json"]').first().textContent());
   },
   async "download failures: one lost toy keeps its picture, a lost rickshaw keeps them all"(p) {
-    p.expected = true; await p.route("**/world/pip-talk.glb.gz", (r) => r.abort()); await p.goto(base); await ready(p); await to(p, "pip-talk", 0.2); assert.ok(await p.locator("#pip-talk .still").isVisible()); assert.ok(!(await p.locator("#milo-wellness .still").isVisible()));
+    p.expected = true; await p.route("**/world/pip-talk.glb.gz", (r) => r.abort()); await p.goto(base); await ready(p); assert.ok(await p.locator('[data-slot="pip-talk"] .still').isVisible(), "the lost toy left an empty tile"); assert.ok(!(await p.locator('[data-slot="milo-wellness"] .still').isVisible())); await to(p, "pip-talk", 0.2); assert.ok(await p.locator("#pip-talk .still").isVisible()); assert.ok(!(await p.locator("#milo-wellness .still").isVisible()));
     await p.route("**/world/rickshaw.glb.gz", (r) => r.abort()); await p.goto(base); await p.waitForTimeout(3000); assert.equal(await p.locator("canvas").count(), 0); assert.ok(await p.locator(".pile .still").isVisible());
   },
 };

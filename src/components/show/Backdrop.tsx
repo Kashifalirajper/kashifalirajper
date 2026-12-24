@@ -30,7 +30,7 @@ export function Backdrop() {
       if (gone) return;
       stage = createStage(canvas.current!, products.map((p) => p.slug), extras, {
         onReady: () => useSite.setState({ ready: true }),
-        onToy: (id) => document.querySelector(`[data-toy="${id}"]`)?.setAttribute("data-live", ""),
+        onToy: (id) => document.querySelectorAll(`[data-toy="${id}"], [data-slot="${id}"]`).forEach((e) => e.setAttribute("data-live", "")),
         onFail: () => useSite.setState({ failed: true, ready: false }),
         onLand: (n) => sfx.note(n), onPoke: (id) => sfx.play(sounds[id] ?? "horn"),
       }, prefersStill());
@@ -39,9 +39,9 @@ export function Backdrop() {
     }).catch((e) => { console.error("The 3D stage could not load", e); useSite.setState({ failed: true }); });
     const cue = () => stage?.cue("agent", Math.max(0, useSite.getState().agentStep) / 5);
     const unsub = useSite.subscribe((a, b) => { if (a.agentStep !== b.agentStep) cue(); });
-    return () => { gone = true; unsub(); stage?.dispose(); document.querySelectorAll("[data-toy]").forEach((e) => e.removeAttribute("data-live")); useSite.setState({ ready: false }); document.documentElement.removeAttribute("data-3d"); };
+    return () => { gone = true; unsub(); stage?.dispose(); document.querySelectorAll("[data-live]").forEach((e) => e.removeAttribute("data-live")); useSite.setState({ ready: false }); document.documentElement.removeAttribute("data-3d"); };
   }, [live, failed]);
-  useEffect(() => { document.documentElement.toggleAttribute("data-3d", ready && !failed); document.documentElement.toggleAttribute("data-flat", failed); if (failed) document.querySelectorAll("[data-toy]").forEach((e) => e.removeAttribute("data-live")); }, [ready, failed]);
+  useEffect(() => { document.documentElement.toggleAttribute("data-3d", ready && !failed); document.documentElement.toggleAttribute("data-flat", failed); if (failed) document.querySelectorAll("[data-live]").forEach((e) => e.removeAttribute("data-live")); }, [ready, failed]);
   return (
     <>
       <div id="paper" aria-hidden="true"><div id="wipe" /></div>
