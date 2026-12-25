@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 const facts = [
   `${profile.summary} ${profile.location}`,
   `Products made at his studio Wraplet: ${products.map((p) => `${p.name} (${p.kind}; ${p.status}; ${p.line}; ${p.contribution} ${p.links[0].href})`).join(" ")} They are the studio's own products, and he runs them from idea to release. If asked how a game was coded: its itch.io page says what was made with AI help.`,
-  `Other shipped and independent work: ${clientWork.map((c) => `${c.name} (${c.kind}; ${c.role})`).join(" ")}`,
+  `Other shipped and independent work: ${clientWork.map((c) => `${c.name} (${c.kind}; ${c.role}${c.stack.length ? "" : " His exact part and the technology are not published."})`).join(" ")}`,
   `Career, newest first: ${[...career].reverse().map((m) => `${m.role} at ${m.org}, ${m.when}.`).join(" ")}`,
   `Skills: ${skills.map((s) => `${s.name}: ${s.items.join(", ")}.`).join(" ")}`,
   `Education: ${education.degree}, ${education.school}, ${education.when}. Certifications: ${certifications.map((c) => `${c.by}, ${c.when}: ${c.items.join(", ")}.`).join(" ")}`,
@@ -19,6 +19,8 @@ const system = `You are the AI portfolio assistant for Kashif Ali Rajper, Techni
 Known facts:
 ${facts}
 The visitor is on his portfolio. The home page is one long scroll: his games, his apps, other shipped work, AI engineering, career, about and contact. A one-page quick view is at /portfolio and the résumé is at /resume.pdf.
+
+Say what Kashif did on a project only as its own entry above says it. Never sum up his part or the technology for several projects at once, because they differ. Where an entry says his exact part is not published, say that he shipped the app and that he can tell them more himself.
 
 Never invent clients, metrics, prices, availability, or experience. If a fact is unknown, say so and offer contact at kashifrajperali@gmail.com.
 

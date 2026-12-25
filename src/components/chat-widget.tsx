@@ -16,7 +16,7 @@ export default function ChatWidget() {
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [emailState, setEmailState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [emailMessage, setEmailMessage] = useState("");
-  const endRef = useRef<HTMLDivElement>(null), inputRef = useRef<HTMLInputElement>(null), launcherRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null), inputRef = useRef<HTMLInputElement>(null), launcherRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
@@ -24,7 +24,11 @@ export default function ChatWidget() {
   }, [open]);
   const close = () => { setOpen(false); launcherRef.current?.focus(); };
   useEffect(() => {
-    endRef.current?.parentElement?.scrollTo({ top: endRef.current.parentElement.scrollHeight, behavior: "smooth" });
+    const list = listRef.current; if (!list) return;
+    // An answer is read from its start, with the question above it. The list stops at its end by itself, so a short answer is still shown whole.
+    const answer = !loading && messages.length > 2 && messages[messages.length - 1].role === "assistant" ? list.lastElementChild : null, question = answer?.previousElementSibling;
+    const top = answer && question ? list.scrollTop + answer.getBoundingClientRect().top - list.getBoundingClientRect().top - Math.min(question.clientHeight + 28, list.clientHeight * 0.4) : list.scrollHeight;
+    list.scrollTo({ top, behavior: "smooth" });
   }, [messages, loading]);
 
   async function send(text: string) {
@@ -73,7 +77,7 @@ export default function ChatWidget() {
   return <div className={`chat-widget ${open ? "is-open" : ""}`} onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
     {open && <section className="chat-panel" aria-label="Chat with Kashif's AI assistant">
       <header><div><span><Sparkles size={14} /> Kashif AI</span><p>Portfolio guide and meeting assistant</p></div><button onClick={close} aria-label="Close chat"><X size={19} /></button></header>
-      <div className="chat-messages" aria-live="polite">{messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}><span className="sr-only">{message.role === "user" ? "You: " : "Assistant: "}</span>{message.content}</div>)}{loading && <div className="chat-message assistant typing"><i /><i /><i /></div>}<div ref={endRef} /></div>
+      <div ref={listRef} className="chat-messages" aria-live="polite">{messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}><span className="sr-only">{message.role === "user" ? "You: " : "Assistant: "}</span>{message.content}</div>)}{loading && <div className="chat-message assistant typing"><i /><i /><i /></div>}</div>
       {messages.length === 1 && <div className="chat-prompts"><button onClick={() => void send("What has Kashif built, and what was his part in it?")}>What has he built?</button><button onClick={() => void send("I want to schedule a meeting with Kashif.")}><CalendarDays size={14} /> Schedule a meeting</button></div>}
       {appointment && <><button className={`appointment-action ${emailState}`} type="button" onClick={() => void emailAppointment()} disabled={emailState === "sending" || emailState === "sent"}>{emailState === "sending" ? "Sending your request…" : emailState === "sent" ? "Request sent" : "Send request to Kashif"}<CalendarDays size={16} /></button>{emailMessage && <p className={`appointment-status ${emailState}`} role="status">{emailMessage}</p>}</>}
       <form onSubmit={submit}><input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about Kashif…" aria-label="Message" maxLength={800} /><button disabled={loading || !input.trim()} aria-label="Send message"><Send size={17} /></button></form>

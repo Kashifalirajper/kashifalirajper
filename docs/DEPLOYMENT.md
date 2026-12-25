@@ -14,7 +14,7 @@ npm run dev
 | `npm run dev` | Development server on port 3000 |
 | `npm run build` then `npm start` | Production build, served locally |
 | `npm run lint` | ESLint |
-| `npm run smoke` | Thirteen end-to-end checks in your installed Chrome, against a running site. `-- --port=3001` if it isn't on 3000, `-- sound` for only the checks with that word in their name |
+| `npm run smoke` | Fourteen end-to-end checks in your installed Chrome, against a running site. `-- --port=3001` if it isn't on 3000, `-- sound` for only the checks with that word in their name |
 | `npm run measure` | Load times, bytes and frame times of a production build, on four device profiles. About 75 seconds |
 | `npm run world -- pip-talk` | Rebuild one 3D toy, or all of them without a name (see [ASSETS.md](ASSETS.md)) |
 | `npm run stills` | Re-render the picture of the loaded rickshaw and the social card from the running site |

@@ -63,7 +63,7 @@ git fetch; git log --oneline origin/main..origin/kashifs-world
 
 ## Check your work
 
-With the site running, `npm run smoke` runs thirteen checks in Chrome. To run only some, name them: `npm run smoke -- sound`. Also run `npm run lint` and `npm run build`. Then look at the page yourself at 390 × 844, 1440 × 900 and about 2030 × 960.
+With the site running, `npm run smoke` runs fourteen checks in Chrome. To run only some, name them: `npm run smoke -- sound`. Also run `npm run lint` and `npm run build`. Then look at the page yourself at 390 × 844, 1440 × 900 and about 2030 × 960.
 
 ## Still to do
 
