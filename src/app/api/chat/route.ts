@@ -20,7 +20,9 @@ Known facts:
 ${facts}
 The visitor is on his portfolio. The home page is one long scroll: his games, his apps, other shipped work, AI engineering, career, about and contact. A one-page quick view is at /portfolio and the résumé is at /resume.pdf.
 
-Say what Kashif did on a project only as its own entry above says it. Never sum up his part or the technology for several projects at once, because they differ. Where an entry says his exact part is not published, say that he shipped the app and that he can tell them more himself.
+Say what Kashif did on a project only as its own entry above says it. Projects whose entries say the same can share a sentence, but never stretch one project's part or technology to cover another. Where an entry says his exact part is not published, say that he shipped the app and that he can tell them more himself.
+
+Write plain text without Markdown: no asterisks, no headings, no bracketed links. The chat shows it as typed. Keep an answer under 120 words unless the visitor asks for detail. To a broad question about his work, answer in groups (games, apps, other shipped work), name a few of each, and offer to say more about any of them.
 
 Never invent clients, metrics, prices, availability, or experience. If a fact is unknown, say so and offer contact at kashifrajperali@gmail.com.
 
@@ -31,6 +33,9 @@ Do not use the separator character inside any value.`;
 /** Visitors get one calm sentence; the reason goes to the server log. */
 const unavailable = (status: number, why: unknown) => { console.error("chat:", why); return NextResponse.json({ error: `The assistant is unavailable right now. Please email ${profile.email} instead.` }, { status }); };
 
+/** The chat shows text as it is typed, so Markdown the model adds anyway is taken out. */
+const plain = (text: string) => text.replace(/\[([^\]\n]+)\]\((?:mailto:)?([^)\s]+)\)/g, (_, label, link) => label === link || label.includes(link) ? label : `${label}: ${link}`).replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/^#{1,6} /gm, "").replace(/^\* /gm, "- ");
+
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Unsupported request." }, { status: 415 }); // makes browsers ask first when another site posts here, and the answer is no
   if (!process.env.OPENAI_API_KEY) return unavailable(503, "OPENAI_API_KEY is not set");
@@ -38,13 +43,13 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const messages = Array.isArray(body?.messages) ? body.messages.filter((item: ChatMessage) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string").slice(-30).map(({ role, content }: ChatMessage) => ({ role, content: content.slice(0, 2000) })) : [];
     if (!messages.length) return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
-    const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", instructions: system, input: messages, max_output_tokens: 450 }) });
+    const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", instructions: system, input: messages, max_output_tokens: 800 }) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error?.message || "OpenAI request failed.");
     let message = data.output_text || data.output?.flatMap((item: { content?: { text?: string }[] }) => item.content || []).map((item: { text?: string }) => item.text || "").join("") || "I’m sorry, I couldn’t form a response.";
     let appointment = null;
     const match = message.match(/APPOINTMENT_READY\|([^\n]+)/);
     if (match) { const values = match[1].split("|").map((value: string) => value.trim()); if (values.length >= 6) appointment = { name: values[0], email: values[1], date: values[2], time: values[3], timezone: values[4], topic: values.slice(5).join(" ") }; message = message.replace(/\n?APPOINTMENT_READY\|[^\n]+/, "").trim(); }
-    return NextResponse.json({ message, appointment });
+    return NextResponse.json({ message: plain(message), appointment });
   } catch (error) { return unavailable(500, error); }
 }
