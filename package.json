@@ -10,6 +10,7 @@
     "world": "node scripts/world/build.mjs",
     "voice": "node scripts/voice.mjs",
     "stills": "node scripts/stills.mjs",
+    "readme": "node scripts/readme.mjs",
     "smoke": "node scripts/smoke.mjs",
     "measure": "node scripts/measure.mjs"
   },

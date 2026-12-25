@@ -32,6 +32,7 @@ Keep a toy under 25,000 triangles and 130 KB. The models are stored gzipped beca
 2. Make its toy (above) and add it to `src/stage/toys/index.ts`.
 3. Give it a place on the roof: one more line in `PILE` in `src/stage/stage.ts`, then run `npm run stills`.
 4. Change the numbers in the words: `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/portfolio/page.tsx` and `src/content/guide.ts`. Add its slug and the new count to `scripts/smoke.mjs`.
+5. Run `npm run readme`, then add the project to `README.md`.
 
 The quick view's title stands one toy on each of its fifteen letters: fourteen projects and the rickshaw. A sixteenth would have no letter left, so it is simply not shown there.
 
@@ -72,3 +73,15 @@ ElevenLabs lists a commercial licence from its Starter plan up. Check that your 
 ```powershell
 npm run stills
 ```
+
+## The README's pictures
+
+GitHub allows no styling of its own, so the parts of `README.md` that look like the site are pictures in `docs/readme`. With the site running:
+
+```powershell
+npm run readme
+```
+
+draws them again with the site's fonts and colours, and the names in `products.ts`. The words in the README itself are typed by hand, so change those too.
+
+`tour.webp`, `tour-phone.webp` and `tour-still.webp` are not made by that command. They are a recording of the live site from December 2026, 15 pictures a second.
