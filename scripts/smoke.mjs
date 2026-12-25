@@ -64,6 +64,9 @@ const scenarios = {
     assert.ok(long.answer > 0 && long.answer < long.high * 0.45, `the long answer starts at ${Math.round(long.answer)} of ${long.high}`);
     answer = "Short."; await p.fill(".chat-panel input", "And now?"); await p.locator(".chat-panel form button").tap(); await p.waitForSelector(".chat-message:nth-child(5):not(.typing)"); const short = await rest();
     assert.ok(short.end - short.y < 2, "a short answer is not at the end of the list");
+    // The first button's answer comes from the content, not from the model: every project, and no coding claimed for the games he designed.
+    const told = (await (await p.request.post(base + "/api/chat", { data: { messages: [{ role: "user", content: "What has Kashif built, and what was his part in it?" }] } })).json()).message, games = told.split("\n\n")[1];
+    for (const s of ["ODDCITY", "Penguin Scoops", "Marukit", "Triploom", "Pride Real Estate"]) assert.ok(told.includes(s), `the answer leaves out ${s}`); assert.ok(games.includes("Bolt Bots") && !/architect|develop|coding/i.test(games), "it claims too much for the games");
   },
   async "sound: starts with See the work, stops with its button, remembers the choice"(p) {
     await p.addInitScript(() => { window.ctxs = []; window.AudioContext = class extends AudioContext { constructor() { super(); window.ctxs.push(this); } }; });

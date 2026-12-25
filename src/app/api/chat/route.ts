@@ -1,9 +1,23 @@
 import { NextResponse } from "next/server";
+import { builtQuestion } from "@/content/assistant";
 import { career } from "@/content/career";
 import { clientWork, products } from "@/content/products";
 import { certifications, education, profile, skills } from "@/content/profile";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+const list = (items: { name: string }[]) => new Intl.ListFormat("en").format(items.map((i) => i.name));
+const founded = products.filter((p) => p.contribution.startsWith("Founder's work")), designed = products.filter((p) => !founded.includes(p));
+/** What he built and his part in it, from each project's own entry. Left to itself the model gives him architecture and coding everywhere. */
+const overview = `Most of it comes from Wraplet, Kashif's own product studio.
+
+The games ${list(designed)}: his part is the idea, the design brief, production and release.
+
+The party game ${list(founded.filter((p) => p.group === "game"))} and the apps ${list(founded.filter((p) => p.group === "app"))}: his part is product, architecture, development, store release and growth.
+
+Beyond Wraplet, he built the Florida Home Insurance Calculator app end to end, built the agent behind TasteTrip, did the AI product engineering for VertexAI-Chat, and led design and delivery of SayEagle. He also shipped ${list(clientWork.filter((c) => c.role === "Shipped mobile app."))}.
+
+Which one would you like to hear more about?`;
 
 const facts = [
   `${profile.summary} ${profile.location}`,
@@ -20,9 +34,10 @@ Known facts:
 ${facts}
 The visitor is on his portfolio. The home page is one long scroll: his games, his apps, other shipped work, AI engineering, career, about and contact. A one-page quick view is at /portfolio and the résumé is at /resume.pdf.
 
-Say what Kashif did on a project only as its own entry above says it. Projects whose entries say the same can share a sentence, but never stretch one project's part or technology to cover another. Where an entry says his exact part is not published, say that he shipped the app and that he can tell them more himself.
+Say what Kashif did on a project only as its own entry above says it. Never add architecture, coding or development to a project whose entry doesn't mention them, and never stretch one project's part or technology to cover another. Never call a project client work. Where an entry says his exact part is not published, say that he shipped the app and that he can tell them more himself.
 
-Write plain text without Markdown: no asterisks, no headings, no bracketed links. The chat shows it as typed. Keep an answer under 120 words unless the visitor asks for detail. To a broad question about his work, answer in groups (games, apps, other shipped work), name a few of each, and offer to say more about any of them.
+Write plain text without Markdown: no asterisks, no headings, no bracketed links. The chat shows it as typed. Keep an answer under 120 words unless the visitor asks for detail. If the visitor asks broadly what he has built or done, reply with this overview, unchanged:
+${overview}
 
 Never invent clients, metrics, prices, availability, or experience. If a fact is unknown, say so and offer contact at kashifrajperali@gmail.com.
 
@@ -38,9 +53,10 @@ const plain = (text: string) => text.replace(/\[([^\]\n]+)\]\((?:mailto:)?([^)\s
 
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Unsupported request." }, { status: 415 }); // makes browsers ask first when another site posts here, and the answer is no
+  const body = await request.json().catch(() => null);
+  if (Array.isArray(body?.messages) && body.messages.at(-1)?.content === builtQuestion) return NextResponse.json({ message: overview, appointment: null });
   if (!process.env.OPENAI_API_KEY) return unavailable(503, "OPENAI_API_KEY is not set");
   try {
-    const body = await request.json().catch(() => null);
     const messages = Array.isArray(body?.messages) ? body.messages.filter((item: ChatMessage) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string").slice(-30).map(({ role, content }: ChatMessage) => ({ role, content: content.slice(0, 2000) })) : [];
     if (!messages.length) return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
     const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", instructions: system, input: messages, max_output_tokens: 800 }) });

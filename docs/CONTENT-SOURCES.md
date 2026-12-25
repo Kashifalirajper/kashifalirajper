@@ -25,7 +25,7 @@ Rule: if it isn't in one of these sources, it doesn't go on the site.
 - **"Open to remote"** is in the résumé's header. Change `location` in `src/content/profile.ts` when it stops being true.
 - **Sohomax has no link**, because the security certificate on sohomax.co is broken and browsers show a warning. Checked in December 2026.
 - **Download counts** (Milo Wellness, Gold Rates Pakistan) are the badges on their Google Play listings, checked in December 2026. Update them when the badges change.
-- **Blank stacks are deliberate.** Diet Planner, Triploom, Vertex Ride and Pride Real Estate have no public evidence of their stack or of Kashif's exact part. The assistant is told to say so, and not to sum up his part across projects.
+- **Blank stacks are deliberate.** Diet Planner, Triploom, Vertex Ride and Pride Real Estate have no public evidence of their stack or of Kashif's exact part. The assistant is told to say so, and not to sum up his part across projects. Its answer to "What has he built?" is put together from these entries in `src/app/api/chat/route.ts`, not written by the model.
 - **The phone number** is in the résumé PDF only. It is not printed on the page.
 
 ## Pictures and clips
