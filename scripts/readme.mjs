@@ -1,7 +1,7 @@
 // Draws the README's pictures with the site's own fonts, colours, toys and words, into docs/readme.
-// Needs the site running, and Node 22.18 or newer.   npm run readme            (add -- --port=3001 if it is on another port)
+// Needs the site running, Chrome, and Node 22.18 or newer.   npm run readme            (add -- --port=3001 if it is on another port)
 // GitHub allows no styling of its own, so everything that should look like the site is a picture with the words in its alt text.
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
 import { career } from "../src/content/career.ts";
@@ -43,6 +43,8 @@ await page.goto(`http://localhost:${port}/portfolio`); await page.addStyleTag({ 
 await page.evaluate(async (html) => { const d = document.createElement("div"); d.id = "cards"; d.innerHTML = html; document.body.append(d); await document.fonts.ready; await Promise.all([...d.querySelectorAll("img")].map((i) => i.decode())); }, cards.join(""));
 const cut = await page.evaluate(() => [...document.querySelectorAll("#cards b, #cards span, #cards p")].filter((e) => { const r = e.getBoundingClientRect(), c = e.closest(".card").getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > c.right || r.bottom > c.bottom; }).map((e) => e.textContent));
 if (cut.length) throw new Error(`These words don't fit: ${cut.join(" | ")}`);
-await mkdir(out, { recursive: true }); let bytes = 0;
-for (const id of await page.evaluate(() => [...document.querySelectorAll("#cards > *")].map((e) => e.id))) bytes += (await sharp(await page.locator(`#cards > #${id}`).screenshot({ omitBackground: true })).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(`${out}/${id}.webp`)).size;
-await browser.close(); console.log(`${cards.length} pictures in ${out}, ${Math.round(bytes / 1024)} KB`);
+// Nothing is written until every picture is drawn, so a run that fails halfway doesn't mix new ones with old ones.
+const drawn = [];
+for (const id of await page.evaluate(() => [...document.querySelectorAll("#cards > *")].map((e) => e.id))) drawn.push([id, await sharp(await page.locator(`#cards > #${id}`).screenshot({ omitBackground: true })).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toBuffer()]);
+await browser.close(); await mkdir(out, { recursive: true }); for (const [id, picture] of drawn) await writeFile(`${out}/${id}.webp`, picture);
+console.log(`${drawn.length} pictures in ${out}, ${Math.round(drawn.reduce((sum, [, picture]) => sum + picture.length, 0) / 1024)} KB`);

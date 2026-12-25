@@ -18,7 +18,7 @@ npm run dev
 | `npm run measure` | Load times, bytes and frame times of a production build, on four device profiles. About 75 seconds |
 | `npm run world -- pip-talk` | Rebuild one 3D toy, or all of them without a name (see [ASSETS.md](ASSETS.md)) |
 | `npm run stills` | Re-render the picture of the loaded rickshaw and the social card from the running site |
-| `npm run readme` | Redraw the README's pictures from the running site. Needs Node 22.18 or newer |
+| `npm run readme` | Redraw the README's pictures from the running site, in your installed Chrome. Needs Node 22.18 or newer |
 | `npm run voice` | Record the guide's voice with your own ElevenLabs key |
 
 The built models are committed, so a deploy never runs `npm run world`.
