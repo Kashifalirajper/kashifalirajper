@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { CalendarDays, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { builtQuestion } from "@/content/assistant";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Appointment = { name: string; email: string; date: string; time: string; timezone: string; topic: string };
@@ -78,7 +79,7 @@ export default function ChatWidget() {
     {open && <section className="chat-panel" aria-label="Chat with Kashif's AI assistant">
       <header><div><span><Sparkles size={14} /> Kashif AI</span><p>Portfolio guide and meeting assistant</p></div><button onClick={close} aria-label="Close chat"><X size={19} /></button></header>
       <div ref={listRef} className="chat-messages" aria-live="polite">{messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}><span className="sr-only">{message.role === "user" ? "You: " : "Assistant: "}</span>{message.content}</div>)}{loading && <div className="chat-message assistant typing"><i /><i /><i /></div>}</div>
-      {messages.length === 1 && <div className="chat-prompts"><button onClick={() => void send("What has Kashif built, and what was his part in it?")}>What has he built?</button><button onClick={() => void send("I want to schedule a meeting with Kashif.")}><CalendarDays size={14} /> Schedule a meeting</button></div>}
+      {messages.length === 1 && <div className="chat-prompts"><button onClick={() => void send(builtQuestion)}>What has he built?</button><button onClick={() => void send("I want to schedule a meeting with Kashif.")}><CalendarDays size={14} /> Schedule a meeting</button></div>}
       {appointment && <><button className={`appointment-action ${emailState}`} type="button" onClick={() => void emailAppointment()} disabled={emailState === "sending" || emailState === "sent"}>{emailState === "sending" ? "Sending your request…" : emailState === "sent" ? "Request sent" : "Send request to Kashif"}<CalendarDays size={16} /></button>{emailMessage && <p className={`appointment-status ${emailState}`} role="status">{emailMessage}</p>}</>}
       <form onSubmit={submit}><input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about Kashif…" aria-label="Message" maxLength={800} /><button disabled={loading || !input.trim()} aria-label="Send message"><Send size={17} /></button></form>
       <small>AI assistant. Confirm important details directly with Kashif.</small>
