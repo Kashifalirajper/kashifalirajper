@@ -56,6 +56,15 @@ const scenarios = {
     await p.locator('.tile[href="#savenest"]').tap(); await near(p, "savenest");
     for (const [width, height] of [[844, 390], [390, 844]]) { await p.setViewportSize({ width, height }); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); assert.equal(await p.evaluate(() => document.getElementById("stage").width > 0), true); }
   },
+  async "phone: the chat opens smoothly, a long answer is read from its start"(p) {
+    let answer = "START " + "He built a game and an app. ".repeat(60); await p.route("**/api/chat", (r) => r.fulfill({ json: { message: answer, appointment: null } }));
+    await p.goto(base); await ready(p); await p.locator(".chat-launcher").tap(); assert.equal(await p.locator(".chat-panel").evaluate((e) => e.getAnimations().length), 1, "the panel jumps open");
+    const list = p.locator(".chat-messages"), rest = () => list.evaluate((e) => new Promise((ok) => { let y = -1, n = 0; const look = () => { n = e.scrollTop === y ? n + 1 : 0; y = e.scrollTop; if (n > 12) ok({ y, end: e.scrollHeight - e.clientHeight, answer: e.lastElementChild.getBoundingClientRect().top - e.getBoundingClientRect().top, high: e.clientHeight }); else requestAnimationFrame(look); }; look(); }));
+    await p.locator(".chat-prompts button").first().tap(); await p.waitForSelector(".chat-message:nth-child(3):not(.typing)"); const long = await rest();
+    assert.ok(long.answer > 0 && long.answer < long.high * 0.45, `the long answer starts at ${Math.round(long.answer)} of ${long.high}`);
+    answer = "Short."; await p.fill(".chat-panel input", "And now?"); await p.locator(".chat-panel form button").tap(); await p.waitForSelector(".chat-message:nth-child(5):not(.typing)"); const short = await rest();
+    assert.ok(short.end - short.y < 2, "a short answer is not at the end of the list");
+  },
   async "sound: starts with See the work, stops with its button, remembers the choice"(p) {
     await p.addInitScript(() => { window.ctxs = []; window.AudioContext = class extends AudioContext { constructor() { super(); window.ctxs.push(this); } }; });
     const state = () => p.evaluate(() => window.ctxs.at(-1)?.state ?? "none"), is = (want) => p.waitForFunction((w) => (window.ctxs.at(-1)?.state ?? "none") === w, want);

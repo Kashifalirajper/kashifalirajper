@@ -48,7 +48,7 @@ git fetch; git log --oneline origin/main..origin/kashifs-world
 | `src/app/page.tsx`, `src/app/portfolio/page.tsx` | The scroll show and the quick view |
 | `src/app/globals.css` | All the styling, for both pages, phones and print |
 | `src/stage/`, `scripts/world/` | The 3D: how toys are placed and move, and how they are made |
-| [docs/ASSETS.md](docs/ASSETS.md) | Toys, sound, voice, adding a project |
+| [docs/ASSETS.md](docs/ASSETS.md) | Toys, sound, voice, the README's pictures, adding a project |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Commands, Vercel, keys, limits, measured speed |
 | [docs/CONTENT-SOURCES.md](docs/CONTENT-SOURCES.md) | Where every fact came from, and what was left out on purpose |
 | [docs/AWARD-POLISH.md](docs/AWARD-POLISH.md) | What would improve it most |
@@ -63,7 +63,7 @@ git fetch; git log --oneline origin/main..origin/kashifs-world
 
 ## Check your work
 
-With the site running, `npm run smoke` runs thirteen checks in Chrome. To run only some, name them: `npm run smoke -- sound`. Also run `npm run lint` and `npm run build`. Then look at the page yourself at 390 × 844, 1440 × 900 and about 2030 × 960.
+With the site running, `npm run smoke` runs fourteen checks in Chrome. To run only some, name them: `npm run smoke -- sound`. Also run `npm run lint` and `npm run build`. Then look at the page yourself at 390 × 844, 1440 × 900 and about 2030 × 960.
 
 ## Still to do
 
