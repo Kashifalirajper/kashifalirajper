@@ -29,6 +29,10 @@ const scenarios = {
     await p.goto(base); await ready(p); await p.locator(".hero .btn-big").first().click(); await near(p, "work");
     await p.locator('.tile[href="#gold-rates-pakistan"]').click(); await near(p, "gold-rates-pakistan"); await p.waitForTimeout(700);
     await p.locator('.dock a[href="#oddcity"]').click(); await near(p, "oddcity"); await p.waitForTimeout(700); await p.goBack(); await near(p, "gold-rates-pakistan");
+    // Back while the page is still gliding, from a place without a #link: exactly there again.
+    await p.goto("about:blank"); await p.goto(base); await ready(p); await p.evaluate(() => scrollTo(0, 9000)); await p.waitForTimeout(400); await p.locator('.dock a[href="#marukit"]').click(); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(900); await p.waitForFunction(() => Math.abs(scrollY - 9000) < 10, null, { timeout: 8000 }).catch(() => { throw new Error("Back did not return to where the link was followed"); });
+    // A link whose #hash is already in the address bar still leads there.
+    for (let i = 0; i < 2; i++) { await p.locator('.dock a[href="#marukit"]').click(); await near(p, "marukit"); await p.waitForTimeout(700); await p.evaluate(() => scrollTo(0, 9000)); await p.waitForTimeout(700); }
     await p.goto("about:blank"); await p.goto(`${base}/#contact`); await ready(p); await near(p, "contact");
     await p.goto(base); await ready(p); await p.click(".topbar-cta"); await p.waitForFunction(() => { const r = document.querySelector(".contact .mail a").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight && +getComputedStyle(document.querySelector(".contact .mail")).opacity === 1; });
     // A jump straight into the middle of a section must not leave its big name behind.
@@ -47,6 +51,7 @@ const scenarios = {
     let asked = 0; await p.route(/youtube/, (r) => { asked++; return r.fulfill({ contentType: "text/html", body: "trailer" }); });
     await p.goto(base); await ready(p); const v = p.locator("#delivery-empire video"), playing = () => v.evaluate((e) => !e.paused);
     assert.equal(await playing(), false); await v.scrollIntoViewIfNeeded(); await v.evaluate((e) => e.scrollIntoView({ block: "center" })); await p.waitForFunction(() => !document.querySelector("#delivery-empire video").paused);
+    await v.evaluate((e) => Promise.allSettled(e.closest("[data-unveil]").getAnimations().map((a) => a.finished))); // a click on a moving button makes Playwright scroll the clip away, which pauses it
     await p.locator("#delivery-empire .clip button").click(); assert.equal(await playing(), false); await to(p, "bolt-bots"); await p.waitForTimeout(400); await v.evaluate((e) => e.scrollIntoView({ block: "center" })); await p.waitForTimeout(500); assert.equal(await playing(), false);
     assert.equal(asked, 0); const b = p.locator("#delivery-empire button", { hasText: "trailer" }); await b.click(); await p.waitForSelector(".cinema[open] iframe"); await p.keyboard.press("Escape"); await p.waitForSelector(".cinema iframe", { state: "detached" });
     assert.match(await p.evaluate(() => document.activeElement.textContent), /trailer/); assert.ok(asked > 0);
